@@ -1,6 +1,18 @@
 # Fejlesztési dokumentáció — aktuális index és karbantartási rend
 
-## Aktuális állapot — 2026-11-23
+## Aktuális állapot — 2026-12-21
+
+A [működési audit](DEVELOPMENT_LOG_2026_12_21_FUNCTIONAL_AUDIT.md) nyolc hibát mindkét Windows x64 VST3-on,
+egyet a főág presetkezelőjében igazolt. Az útmutató verzióhibája és hat további
+vizsgálat külön szerepel. A [mérési naplók](FUNCTIONAL_AUDIT_2026_12_21_RESULTS.md) megőrzik a kontrollokat is.
+
+A főágon (`c41c5c8`) az A1 és A2 javítása beolvadt és a célzott Windows-próba sikerült.
+A nyilvános 1.2.2 (`cd8785f`) még mindkét hibát tartalmazza.
+Az auditált főág 11 CI-feladata sikerült. A [natív REAPER-próbák](NATIVE_REAPER_CPU_ACCEPTANCE.md)
+nyitottak. A [fejlesztési sorrend](DEVELOPMENT_ROADMAP.md) és a
+[következő kiadás ellenőrzőlistája](NEXT_RELEASE_DEVELOPMENT_PLAN.md) tartalmazza az aktuális teendőket.
+
+## Korábbi állapot — 2026-11-23
 
 A forrásaudit a `fbf967a` főágat vizsgálta. A nyilvános stabil kiadás az
 1.2.2. A [forrásaudit fejlesztési naplója](DEVELOPMENT_LOG_2026_11_21_SOURCE_AUDIT.md) rögzíti a reprodukált
