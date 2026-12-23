@@ -1,6 +1,27 @@
 # SAWSTAR fejlesztési útiterv
 
-## Forrásaudit utáni fejlesztési sorrend — 2026-11-21
+## Javasolt fejlesztési sorrend — 2026-12-21
+
+A [decemberi működési audit](DEVELOPMENT_LOG_2026_12_21_FUNCTIONAL_AUDIT.md) a `c41c5c8` főágat hasonlította össze
+a kiadott 1.2.2-vel (`cd8785f`). A [kiadási terv](NEXT_RELEASE_DEVELOPMENT_PLAN.md)
+követi az egyes javításokat és a [REAPER-adatlap](NATIVE_REAPER_CPU_ACCEPTANCE.md) a natív próbákat.
+
+1. **Hangvezérlés és időzítés (01–04).** Először a régi Note Off kiszűrése,
+   majd a normál automatizálási pontok megőrzése, a 16 csatorna VST3-hozzárendelése
+   és a pedálállapot megőrzése. A korábbi A3 bypass-ágát külön ellenőrizzük.
+2. **Szélső esetek és fájlműveletek (05–09).** Csatornanyomás, tempó,
+   CC121, halk leütések, majd a presetek védelme több példány esetén.
+3. **Csomagolás (10/A5).** A két nyelv verziószövegét a kész csomagokban is
+   ellenőrizzük. A novemberi DMG-, Preview- és telepítőellenőrzések megmaradnak.
+4. **Célzott vizsgálatok (R1–R6).** A presetváltás és a terhelés mérését már
+   az első javítások előtt őrizzük meg kontrollként. Külön döntés kell az egyidejű
+   Stop és ARP-váltásról, az állapotbetöltésről és az importról. A billentyűkijelzést
+   nyitott ablakban kell igazolni. A G2/K1 és G3 vizsgálata továbbra is nyitott.
+
+A1 és A2 már beolvadt. A Windows x64 mérés mindkét javítást igazolta a vizsgált
+esetekre. A következő kiadás verziójáról és közzétételéről még nincs döntés.
+
+## Korábbi állapot — Forrásaudit utáni fejlesztési sorrend — 2026-11-21
 
 A [forrásaudit naplója](DEVELOPMENT_LOG_2026_11_21_SOURCE_AUDIT.md) a `fbf967a` főágon reprodukált eseteket és a
 még vizsgálandó összefüggéseket rögzíti. A következő tételek nyitottak.

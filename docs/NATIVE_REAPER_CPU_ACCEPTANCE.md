@@ -1,5 +1,28 @@
 # Natív REAPER CPU- és dropout-elfogadási jegyzőkönyv
 
+## Kiegészítő működési próbák — 2026-12-21
+
+**Nyitott Windows és macOS alatt.** A [decemberi audit](DEVELOPMENT_LOG_2026_12_21_FUNCTIONAL_AUDIT.md)
+Windows x64 mérőprogramja összehasonlítási alap. A [kiadási terv](NEXT_RELEASE_DEVELOPMENT_PLAN.md)
+sorszámaihoz platformonként rögzítsd a commitot, a plugin SHA-256 értékét, az OS és
+REAPER verzióját, az architektúrát, a mintavételt, a blokkméretet, az eredményt
+és a render vagy napló helyét. Ha a host nem tud külön VST3-azonosítót,
+tört velocityt vagy érvénytelen tempójelzést küldeni, az esetet jelöld
+itt nem vizsgálhatónak és csatold a külön VST3-próbát.
+
+| Eset | Ellenőrzés | Windows | macOS |
+|---|---|---|---|
+| A1, A2 | Projekt újranyitása, első blokk, bypass és kitartott hang burkolója | Nyitott | Nyitott |
+| 01, 04, 07, 08 | Azonos hangok, módváltás, pedál, CC121 és halk leütés | Nyitott | Nyitott |
+| 02, A3 | OSC1-impulzus több blokkmérettel, külön DAW-bypass próba | Nyitott | Nyitott |
+| 03, 05, 06 | CH1/8/16 vezérlés, aftertouch visszatérése, szinkronidők | Nyitott | Nyitott |
+| 09, R5 | Két példány és import külön tesztkönyvtárban | Nyitott | Nyitott |
+| R1, R2, R6 | Nyitott ablak, presetcsere, Stop és ARP, billentyűkiemelés | Nyitott | Nyitott |
+| R3 | 48 kHz, 64 minta, 32 tartott hang, ARP ki és be, CPU és kimaradás | Nyitott | Nyitott |
+
+A 10-es csomagellenőrzést és az R4 dekódolási próbáját külön végezzük.
+Az alábbi korábbi visszajelzések a saját dátumukra és buildjükre vonatkoznak.
+
 ## Windows/macOS működési visszajelzés — 2026-11-05
 
 RobCZart82 a legutóbb linkelt main buildet Windows és macOS alatt is

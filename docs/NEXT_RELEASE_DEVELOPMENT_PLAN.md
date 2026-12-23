@@ -1,6 +1,75 @@
 # SAWSTAR — fejlesztési terv a következő nyilvános kiadásig
 
-## Forrásauditból átvezetett kiadási feladatok — 2026-11-21
+## Aktuális feladatok a működési audit alapján — 2026-12-21
+
+A [részletes hibajegyzék](DEVELOPMENT_LOG_2026_12_21_FUNCTIONAL_AUDIT.md) és a [mérési naplók](FUNCTIONAL_AUDIT_2026_12_21_RESULTS.md)
+azonosítóit használjuk. Az alábbi lista frissíti a novemberi sorrendet.
+Minden javításhoz őrizzük meg a hibát előidéző bemenetet, a javított kimenetet,
+a commitot és a hozzá tartozó CI-t. A [natív próbák](NATIVE_REAPER_CPU_ACCEPTANCE.md)
+eredményét külön rögzítsük.
+
+### A főágon már javítva
+
+- [x] **A1 / #156.** A rövid olvasás és a mentett bypass helyreállítása működik.
+- [x] **A2 / #157.** A kitartott hang Sustain 1 → 0 → 1 után új leütés nélkül visszatér.
+- [ ] **A1 és A2 natív elfogadása.** Windows és macOS alatt REAPER-projekt
+  újranyitása, első blokk, rövid és hosszú Decay, szűrőburkoló és Note Off.
+  A fenti két pipa a `c41c5c8` Windows x64 próbájára vonatkozik. A kiadott
+  1.2.2 (`cd8785f`) még nem tartalmazza a javításokat.
+
+### Első javítási kör
+
+- [ ] **01. Hangazonosítók.** Módváltás vagy CC120/123 után a 10-es leütés
+  felengedése ne állítsa le az azonos hangú 11-est. Annak saját felengedése
+  szüntesse meg a hangot. Azonosító nélkül és host–szerkesztő párban is teszteljük.
+- [ ] **02 / A3. Automatizálás.** A 128–383. mintára eső OSC1-halkítás
+  egy 512-es és három 128 + 256 + 128 mintás blokkban azonos jelet adjon.
+  A 384. mintán kért ugrás 32 mintás késéssel a 416. mintán jelenjen meg.
+- [ ] **A3 külön bypass-próba.** A két vizsgált VST3 nem hirdet bypass paramétert.
+  Az adapter időzítését és a DAW saját bypass működését külön vizsgáljuk.
+  Némítás közben ellenőrizzük a MIDI, az ARP és az effektek folytonosságát.
+- [ ] **03. MIDI-csatornák.** A kész VST3 mind a 16 csatornára adjon
+  130 egyedi hozzárendelést. A CH1 azonosítói maradjanak változatlanok.
+  Az összes csatornára küldött CC120 törölje a közös effektlecsengést.
+- [ ] **04. Sustain pedál.** ARP- és játékmódváltás után az új hangot
+  az egyszer lenyomott CC64 tartsa meg a tényleges pedálfelengedésig.
+
+### Második javítási kör és csomagolás
+
+- [ ] **05. Aftertouch.** 1024, 1025 és 1536 pont végén a nulla nyomás
+  álljon helyre. Vizsgáljuk a CC121 sorrendjét és a csatornák elkülönítését.
+- [ ] **06. Tempó.** Érvényes jelző nélkül a mező maradék értéke ne módosítsa
+  a 120 BPM-es alaptempót. Ellenőrizzük az ARP, delay és LFO idejét.
+- [ ] **07 / A4. CC121.** A fizikailag tartott ARP-lépés ne szakadjon meg
+  és ne induljon újra. Külön próba kell a Hold és a pedál esetére.
+- [ ] **08. Velocity.** A 0,005 erősségű VST3-leütés indítson hangot.
+  A nulla és az 1/127 határérték is kapjon tesztet.
+- [ ] **09. Presetműveletek.** Ha közben másik példány mentett, az átnevezés
+  és az archiválás ellenőrizze a várt tartalmat a zárolás alatt. A megerősítés
+  mutassa a fájl nevét, a helyreállíthatóság maradjon meg.
+- [ ] **10 / A5. Csomagok.** A magyar és angol telepítési útmutató egyezzen
+  a csomag verziójával. A PKG, a DMG gyökere és a Preview ZIP-ek hivatkozásait
+  külön ellenőrizzük. A telepítők SHA-256 értékét vessük össze a csomagoló CI jegyzékével.
+
+### Vizsgálatok és döntések
+
+- [ ] **R1 / G1.** A kényszerített átfedés kevert hangerőt és eltérő VoiceMode-ot
+  eredményezett. Nyitott szerkesztővel mérjük meg, majd ellenőrizzük, hogy
+  a motor egy blokkon belül egyetlen teljes beállításkészletet kap.
+- [ ] **R2.** Rögzítsük, melyik művelet élvez elsőbbséget az egyidejű Stop
+  és ARP kikapcsolás esetén. Hasonlítsuk össze az egymást követő blokkokkal.
+- [ ] **R3 / A4.** Azonos MIDI-sorrenddel mérjük meg az ARP újraépítésének
+  költségét optimalizálás előtt és után. A 35/35 időtúllépés szintetikus eredmény.
+- [ ] **R4.** Döntsünk az üres és az ismeretlen rekordokat tartalmazó hostállapotról.
+  Az ismert rekordos régi részleges állapotok maradjanak betölthetők.
+- [ ] **R5.** Importkor őrizzük meg az ismeretlen rekordokat vagy jelezzük
+  az átalakítást. Eltérő jövőbeli rekordokkal ellenőrizzük a duplikátumszűrést.
+- [ ] **R6.** Két azonos leütés első felengedése után a még tartott hang
+  kiemelése maradjon látható. Ellenőrizzük a valódi szerkesztőben.
+- [ ] **G2 / K1 és G3.** A Triangle/Sine negatívok okának keresése és a macOS
+  CPU-mérés szórásvizsgálata a novemberben leírt kontrollokkal folytatódik.
+
+## Korábbi állapot — Forrásauditból átvezetett kiadási feladatok — 2026-11-21
 
 Alap: `fbf967a` main. A nyilvános stabil kiadás az 1.2.2.
 A [forrásaudit fejlesztési naplója](DEVELOPMENT_LOG_2026_11_21_SOURCE_AUDIT.md) tartalmazza a reprodukciókat és
