@@ -165,3 +165,20 @@ shell and exercises close, cancellation, duplicate release, feedback-only input,
 MOD latch and mailbox center delivery. ASan/UBSan passes; disabling cleanup makes
 the regression fail. Native hit-testing/window dispatch still requires REAPER
 acceptance. The shell is isolated to the test target.
+
+## VST3 note ownership
+
+2026-12-23 • [December audit](DEVELOPMENT_LOG_2026_12_21_FUNCTIONAL_AUDIT.md), 01 and 08.
+Host note IDs survive the block queue. At the target sample each tagged release
+must match a live channel, pitch and ID. Resets, mode changes, ARP transport
+clears and overflow invalidate old notes. CC120/123 clear only their channel.
+The fixed table holds 2048 simultaneous tagged presses. Duplicate live IDs on
+the same key and untrackable presses beyond capacity are ignored.
+Anonymous MIDI (-1) has separate per-key counts. A host that omits IDs or
+reuses the same ID before an old release cannot disambiguate those presses.
+Positive VST3 velocities below 1/127 map to 1. Zero retains release semantics.
+
+The local host_note_ownership test compiles the patched note conversion and
+checks timed delivery, channel isolation, release matching and recovery.
+Repeat the two audit renders on the packaged instrument and check actual
+host behavior using the [REAPER sheet](NATIVE_REAPER_CPU_ACCEPTANCE.md).

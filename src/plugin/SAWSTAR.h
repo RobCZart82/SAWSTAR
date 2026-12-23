@@ -5,6 +5,7 @@
 #include "midi/Arpeggiator.h"
 #include "midi/BlockMidiQueue.h"
 #include "midi/EditorMidiTracker.h"
+#include "midi/HostNotes.h"
 #include "midi/EditorWheelMailbox.h"
 #include <atomic>
 #include "visual/Scope.h"
@@ -28,6 +29,7 @@ public:
   void OnIdle() override;
   void ProcessBlock(iplug::sample** inputs, iplug::sample** outputs, int frames) override;
   void ProcessMidiMsg(const iplug::IMidiMsg& msg) override;
+  bool ProcessHostNote(const iplug::IMidiMsg& msg, int noteId) override;
   bool ProcessMidiMsgFromEditor(const iplug::IMidiMsg& msg) override;
   void OnMidiMsgFromEditorOverflow() override;
 #endif
@@ -37,6 +39,8 @@ private:
   sawstar::Arpeggiator mArp;
   sawstar::BlockMidiQueue mEvents;
   sawstar::EditorMidiTracker mEditorMidiTracker;
+  sawstar::HostNotes mHostNotes;
+  void ClearNoteOwnership() { mHostNotes.Clear(); mEditorMidiTracker.Clear(); }
   sawstar::EditorWheelMailbox mEditorWheels;
   int mMidiVoiceMode = 0;
   std::array<std::atomic<bool>, 128> mHeld{};

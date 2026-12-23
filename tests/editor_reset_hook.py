@@ -19,5 +19,7 @@ assert reset.index('DiscardPendingMidiFromEditor();') < reset.index('mSynth.Rese
 # Transport-induced ARP clears must invalidate editor ownership before recovery.
 block = source.split('void SAWSTAR::ProcessBlock(', 1)[1].split('void SAWSTAR::ProcessMidiMsg(', 1)[0]
 assert 'if(sawstar::ApplyEngineControls(mSynth,mArp,' in block
-assert 'GetTempo(),GetTransportIsRunning()))mEditorMidiTracker.Clear();' in block
-assert block.index('GetTransportIsRunning()))mEditorMidiTracker.Clear();') < block.index('mEditorMidiTracker.ReleaseSome(')
+assert block.index('GetTransportIsRunning()))ClearNoteOwnership();') < block.index('mEditorMidiTracker.ReleaseSome(')
+assert 'ClearNoteOwnership();' in reset
+header = (root / 'src/plugin/SAWSTAR.h').read_text()
+assert 'mHostNotes.Clear(); mEditorMidiTracker.Clear();' in header
