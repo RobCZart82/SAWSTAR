@@ -5,7 +5,28 @@ from pathlib import Path
 import sys
 
 
+HOST_NOTE_HOOK = b"  virtual bool ProcessHostNote(const IMidiMsg&, int) { return false; }\n"
 PATCHES = (
+    (
+        "IPlug/VST3/IPlugVST3_ProcessorBase.cpp",
+        b"            msg.MakeNoteOnMsg(event.noteOn.pitch, event.noteOn.velocity * 127, event.sampleOffset, event.noteOn.channel);\n"
+        b"            ProcessMidiMsg(msg);\n",
+        b"            const float velocity = event.noteOn.velocity;\n"
+        b"            if (!(velocity >= 0.f && velocity <= 1.f)) break;\n"
+        b"            int level = static_cast<int>(velocity * 127);\n"
+        b"            if (velocity > 0.f && level == 0) level = 1;\n"
+        b"            msg.MakeNoteOnMsg(event.noteOn.pitch, level, event.sampleOffset, event.noteOn.channel);\n"
+        b"            if (!mPlug.ProcessHostNote(msg, event.noteOn.noteId))\n"
+        b"              ProcessMidiMsg(msg);\n",
+    ),
+    (
+        "IPlug/VST3/IPlugVST3_ProcessorBase.cpp",
+        b"            msg.MakeNoteOffMsg(event.noteOff.pitch, event.sampleOffset, event.noteOff.channel);\n"
+        b"            ProcessMidiMsg(msg);\n",
+        b"            msg.MakeNoteOffMsg(event.noteOff.pitch, event.sampleOffset, event.noteOff.channel);\n"
+        b"            if (!mPlug.ProcessHostNote(msg, event.noteOff.noteId))\n"
+        b"              ProcessMidiMsg(msg);\n",
+    ),
     (
         "IPlug/VST3/IPlugVST3_ProcessorBase.cpp",
         b"void IPlugVST3ProcessorBase::ProcessParameterChanges(ProcessData& data, IPlugQueue<IMidiMsg>& fromProcessor)\n"
@@ -188,6 +209,7 @@ PATCHES = (
         b"\n"
         b"  // The default preserves normal delivery for plugs without a custom route.\n"
         b"  // Return true only when the plug-in queued/handled this message itself.\n"
+        + HOST_NOTE_HOOK +
         b"  virtual bool ProcessMidiMsgFromEditor(const IMidiMsg&) { return false; }\n"
         b"  virtual void OnMidiMsgFromEditorOverflow() {}\n"
         b"  virtual bool ProcessAudioWhileBypassed() const { return false; }\n"
@@ -437,6 +459,7 @@ def apply(root):
             start = no_bypass_hook.index(b"  // Consumer-side reset only;")
             end = no_bypass_hook.index(b"  // The default preserves", start)
             predecessors = [no_bypass_hook, no_bypass_hook[:start] + no_bypass_hook[end:]]
+            predecessors += [p.replace(HOST_NOTE_HOOK, b"") for p in [replacement, *predecessors]]
         if b"data.numSamples > 0 &&" in replacement:
             old_guard = replacement.replace(
                 b"(!GetBypassed() || mPlug.ProcessAudioWhileBypassed())", b"!GetBypassed()")

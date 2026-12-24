@@ -1,5 +1,13 @@
 # SAWSTAR fejlesztési útiterv
 
+## 01 és 08 – VST3-leütések javítása
+
+A `f777dc3` főágból indult [közös javítás](PERFORMANCE.md#vst3-note-ownership)
+megőrzi a leütésazonosítót és a halk pozitív velocityt. A 14 célzott helyi
+próba sikerült. Az alábbi lista az audit kiinduló állapotát mutatja.
+A javítás végleges elfogadásához a kész VST3 és a REAPER ellenőrzése is szükséges.
+A következő önálló fejlesztési feladat a 02-es automatizálási hiba.
+
 ## Javasolt fejlesztési sorrend — 2026-12-21
 
 A [decemberi működési audit](DEVELOPMENT_LOG_2026_12_21_FUNCTIONAL_AUDIT.md) a `c41c5c8` főágat hasonlította össze
