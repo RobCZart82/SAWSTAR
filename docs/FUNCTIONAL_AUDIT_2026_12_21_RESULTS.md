@@ -4,10 +4,18 @@
 A main és stable előtag a két Windows x64 VST3-at, a 32 és 64 utótag a mintapuffer pontosságát azonosítja.
 A naplókban a nulla VST3 eredménykód sikert jelent. A hibát megismétlő próba sikere nem igazol javítást.
 
-Az eredeti, külön átadott `SAWSTAR-audit-2026-12-21-evidence.zip` SHA-256 értéke
+## Mérőprogramok
+
+Az [eredeti mérőprogramok, naplók és futtatási útmutató](measurements/SAWSTAR-audit-2026-12-21-evidence.zip) ZIP-archívumának SHA-256 értéke
 `ec8bfa4ec00689202cdd56ad8609ccf10ee9f2bf93e1d44f1f6113a4ab544ad4`.
 Az alábbi kivonat a ZIP belső ellenőrzőösszegeivel összevetett naplókból készült.
-A teljes mérőprogramok a külön ZIP-ben találhatók.
+
+Kibontás után a csomag könyvtárában ellenőrizd a fájlokat a
+`SHA256SUMS.txt` alapján (macOS alatt `shasum -a 256 -c SHA256SUMS.txt`).
+A `python3 -B check_results.py` a korábbi naplókat ellenőrzi, beleértve a
+reprodukált hibákat is. A sikeres futás nem igazolja a javításokat.
+Új méréshez külön munkamappában kövesd a `README.txt` fordítási és futtatási
+lépéseit. A Windows x64 VST3-ak, az SDK és a fordító külön szükségesek.
 
 ## Esetkódok
 

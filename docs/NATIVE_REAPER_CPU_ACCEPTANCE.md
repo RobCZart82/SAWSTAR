@@ -18,10 +18,37 @@ itt nem vizsgálhatónak és csatold a külön VST3-próbát.
 | 03, 05, 06 | CH1/8/16 vezérlés, aftertouch visszatérése, szinkronidők | Nyitott | Nyitott |
 | 09, R5 | Két példány és import külön tesztkönyvtárban | Nyitott | Nyitott |
 | R1, R2, R6 | Nyitott ablak, presetcsere, Stop és ARP, billentyűkiemelés | Nyitott | Nyitott |
-| R3 | 48 kHz, 64 minta, 32 tartott hang, ARP ki és be, CPU és kimaradás | Nyitott | Nyitott |
+| R3 | 48 kHz, 64 minta, 32 tartott hang és blokkonként 0–1024 esemény az alábbi R3 próba szerint, ARP ki és be | Nyitott | Nyitott |
 
 A 10-es csomagellenőrzést és az R4 dekódolási próbáját külön végezzük.
 Az alábbi korábbi visszajelzések a saját dátumukra és buildjükre vonatkoznak.
+
+### R3 terhelési próba
+
+Az [eredeti mérőprogram](FUNCTIONAL_AUDIT_2026_12_21_RESULTS.md#mérőprogramok)
+`native_host.cpp` fájljában szereplő sorrendet kövesd. Minden beállítást
+friss példánnyal mérj 48 kHz-en, 64 mintás blokkokkal.
+
+1. Először kikapcsolt, majd bekapcsolt ARP mellett vizsgáld sorban a
+   0, 64, 256, 512 és 1024 esemény/blokk terhelést. A nulla a kontroll.
+2. A 83-as paraméter az ARP állapota, a 4-es értéke 0. Egy blokk után
+   tartsd lenyomva a MIDI 36–67 hangokat az első csatornán (0,7 velocity,
+   azonosítók 0–31). A leütéstől számított 8192 minta után kezdd a terhelést.
+3. Blokkonként N eseménynél a páros j = 0, 2, …, N−2 indexre küldj Note On
+   eseményt (0,75 velocity), majd Note Off eseményt ugyanarra a hangra.
+   A hangszám `72 + ((j / 2) % 16)`, a pár közös azonosítója
+   `1000 + blokkindex * 1024 + j`. A két mintapozíció rendre
+   `floor(j * 64 / N)` és `floor((j + 1) * 64 / N)`. Azonos pozíción
+   tartsd meg a sorrendet. N = 1024 esetén ez **512 pár minden blokkban**.
+4. A 0–41. blokk közül az első hetet hagyd ki a statisztikából.
+   A 35 mért blokkhoz rögzítsd a mediánt, a 95. percentilist és a
+   64/48000 másodpercet meghaladó hívások számát, ha közvetlenül mérhetők.
+   A REAPER CPU-értékeit és a tényleges hangkimaradásokat külön jegyezd fel.
+
+Ha a host átrendezi vagy ritkítja az eseményeket, illetve a bemeneti sorrend
+nem igazolható, a natív eredmény csak kiegészítő adat. A pontos összehasonlításhoz
+csatold a közvetlen VST3-mérés `stress` sorait. A 32 tartott hang önmagában
+csak a nulla eseményes kontrollt fedi le.
 
 ## Windows/macOS működési visszajelzés — 2026-11-05
 
