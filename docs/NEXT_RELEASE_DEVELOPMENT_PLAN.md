@@ -1,5 +1,14 @@
 # SAWSTAR — fejlesztési terv a következő nyilvános kiadásig
 
+## MIDI – hiányzó azonosító, átfedő hangok és pedál
+
+A [#159](https://github.com/RobCZart82/SAWSTAR/pull/159) utáni javítás
+az egyértelműen párosítható felengedést hiányzó azonosítóval is kezeli.
+Azonosított leütéseknél visszaáll a még tartott hang ereje, az ARP és
+a játékmód váltásakor megmarad a pedál állapota (04).
+Kiadás előtt Windows és macOS alatt REAPER-ben is ismételjük meg a próbákat.
+[Párosítási szabályok és próbák](PERFORMANCE.md#midi-release-and-pedal-regression)
+
 ## 01 és 08 – VST3-leütések javítása
 
 A `f777dc3` főágból indult [közös javítás](PERFORMANCE.md#vst3-note-ownership)

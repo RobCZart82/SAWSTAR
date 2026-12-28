@@ -196,7 +196,8 @@ void SAWSTAR::ProcessBlock(sample**, sample** outputs, int frames) {
   const auto started=std::chrono::steady_clock::now();float peakL=0,peakR=0;
   auto send=[this](int status,int note,int value){mSynth.Midi(status,note,value);};
   const int mode=GetParam(59)->Int();
-  if(mArpReset.exchange(false)||mode!=mMidiVoiceMode){mArp.Clear(send);ClearNoteOwnership();}
+  const bool presetReset=mArpReset.exchange(false);
+  if(presetReset||mode!=mMidiVoiceMode){mArp.Clear(send,!presetReset);ClearNoteOwnership();}
   mMidiVoiceMode=mode;
   if(sawstar::ApplyEngineControls(mSynth,mArp,
     [this](sawstar::ParameterId id){return GetParam(static_cast<int>(id))->Value();},
@@ -212,11 +213,12 @@ void SAWSTAR::ProcessBlock(sample**, sample** outputs, int frames) {
   const int channels=NOutChansConnected();
   const bool bypassed=GetBypassed();
   mEvents.Process(frames,[&](const sawstar::BlockMidiEvent& msg){
+    int restore=0;
     if (msg.fromEditor) {
       if (mEditorMidiTracker.Observe(static_cast<uint8_t>(msg.status),
                                      msg.data1, msg.data2))
         return;
-    } else if (!mHostNotes.Accept(msg.status,msg.data1,msg.data2,msg.noteId)) {
+    } else if (!mHostNotes.Accept(msg.status,msg.data1,msg.data2,msg.noteId,&restore)) {
       return;
     } else if ((msg.status & 0xf0) == 0xb0 &&
                (msg.data1 == 120 || msg.data1 == 123)) {
@@ -224,6 +226,8 @@ void SAWSTAR::ProcessBlock(sample**, sample** outputs, int frames) {
                                  msg.data1, msg.data2);
     }
     mArp.Midi(msg.status,msg.data1,msg.data2,send);
+    if(restore && mArp.RestoreVelocity(msg.status&15,msg.data1,restore))
+      mSynth.RestoreVelocity(msg.status&15,msg.data1,restore);
   },[&](int i){
     mArp.Process(send);
     const auto value=mSynth.ProcessStereo();

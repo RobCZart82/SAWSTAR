@@ -12,16 +12,28 @@ class Arpeggiator {
  struct Note {int pitch=0,channel=0,velocity=0,octave=0;uint64_t order=0;};
 public:
  void Init(double sr){rate_=std::isfinite(sr)&&sr>=8000?sr:44100;keys_={};pedal_={};count_=physical_=0;active_=-1;on_=wasOn_=hold_=running_=false;mode_=0;division_=2;octaves_=1;phase_=0;step_=order_=0;seed_=0x793a15u;fresh_=true;}
- template<class Send> void Clear(Send send){
+ template<class Send> void Clear(Send send,bool preservePedal=false){
   for(int ch=0;ch<16;++ch){send(0xb0|ch,64,0);send(0xb0|ch,123,0);}
-  keys_={};pedal_={};count_=physical_=0;active_=-1;phase_=0;step_=0;fresh_=true;
+  keys_={};count_=physical_=0;active_=-1;phase_=0;step_=0;fresh_=true;
+  if(!preservePedal)pedal_={};
+  else RestorePedal(send);
+ }
+ // Update a remaining press without retriggering the envelope or ARP clock.
+ bool RestoreVelocity(int channel,int note,int velocity){
+  if(channel<0 || channel>=16 || note<0 || note>=128 || velocity<1 || velocity>127)return false;
+  auto& key=keys_[channel*128+note];
+  if(!key.down)return false;
+  key.velocity=velocity;
+  if(on_)Rebuild();
+  return !on_;
  }
  // True only when transport stop discards all key ownership.
  template<class Send> bool Set(bool on,int mode,int division,float gate,int octaves,float swing,bool hold,double bpm,bool running,Send send){
   const int m=std::clamp(mode,0,4),o=std::clamp(octaves,1,4);
   if(on!=on_){
    Stop(send);for(int ch=0;ch<16;++ch){send(0xb0|ch,64,0);send(0xb0|ch,123,0);}
-   for(auto& k:keys_){k.latched=false;k.forwarded=0;}pedal_={};on_=on;fresh_=true;step_=0;
+   for(auto& k:keys_){k.latched=false;k.forwarded=0;}on_=on;fresh_=true;step_=0;
+   RestorePedal(send);
    if(!on_)for(int i=0;i<2048;++i)if(keys_[i].down){send(0x90|(i/128),i%128,keys_[i].velocity);keys_[i].forwarded=1;}
   }
   const bool rebuild=m!=mode_||o!=octaves_||hold_!=hold;
@@ -81,6 +93,9 @@ public:
   phase_+=bpm_/(60*rate_);
  }
 private:
+ template<class Send> void RestorePedal(Send send){
+  if(!on_)for(int ch=0;ch<16;++ch)if(pedal_[ch])send(0xb0|ch,64,127);
+ }
  static float Safe(float v,float lo,float hi){return std::isfinite(v)?std::clamp(v,lo,hi):lo;}
  template<class Send> void Stop(Send send){if(active_>=0){send(0x80|(active_/128),active_%128,0);active_=-1;}}
  void Rebuild(){count_=0;
