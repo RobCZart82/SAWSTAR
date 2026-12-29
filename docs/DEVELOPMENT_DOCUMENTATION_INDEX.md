@@ -1,5 +1,7 @@
 # Fejlesztési dokumentáció — aktuális index és karbantartási rend
 
+[REAPER mérési segédprogramok és archiválási napló](REAPER_OFFLINE_TOOLS.md) — a korábbi CPU-próba előkészítése, mérések és renderelések összevetése.
+
 ## MIDI – hiányzó azonosító, átfedő hangok és pedál
 
 A [#159](https://github.com/RobCZart82/SAWSTAR/pull/159) utáni javítás

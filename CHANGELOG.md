@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add offline [REAPER QA tools](docs/REAPER_OFFLINE_TOOLS.md) for paired
+  test projects, observation logs and 24-bit PCM comparisons.
+
 - Resume the amp and filter envelopes when Sustain is raised from zero
   during a held note, using the existing decay curve.
 
