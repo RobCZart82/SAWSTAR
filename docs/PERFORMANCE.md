@@ -170,7 +170,7 @@ acceptance. The shell is isolated to the test target.
 
 2026-12-23 • [December audit](DEVELOPMENT_LOG_2026_12_21_FUNCTIONAL_AUDIT.md), 01 and 08.
 Host note IDs survive the block queue. At the target sample each tagged release
-must match a live channel, pitch and ID. Resets, mode changes, ARP transport
+first looks for a live channel, pitch and ID. Resets, mode changes, ARP transport
 clears and overflow invalidate old notes. CC120/123 clear only their channel.
 The fixed table holds 2048 simultaneous tagged presses. Duplicate live IDs on
 the same key and untrackable presses beyond capacity are ignored.
@@ -182,3 +182,32 @@ The local host_note_ownership test compiles the patched note conversion and
 checks timed delivery, channel isolation, release matching and recovery.
 Repeat the two audit renders on the packaged instrument and check actual
 host behavior using the [REAPER sheet](NATIVE_REAPER_CPU_ACCEPTANCE.md).
+
+## MIDI release and pedal regression
+
+Follow-up to #159, based on `6c01efb`. An untagged release consumes an
+anonymous press first. If none exists, exactly one tagged press on this
+channel and pitch can be released. Conversely an unmatched tagged release
+can close a single anonymous press only if there are no tagged presses on
+that key. Different explicit IDs never match. Editor events use their own
+tracker. A late release with a missing ID is indistinguishable from a genuine
+release of a single new press after a reset.
+
+For overlapping tagged presses, releasing the latest restores the most
+recent surviving velocity without another Note On. Poly and Mono update the
+voice, Legato preserves its same-key envelope and level, and the ARP uses
+the restored velocity on subsequent steps. Anonymous overlaps have no
+recoverable press order. The audio thread uses fixed storage for 2048 IDs.
+
+CC64 remains per channel through ARP enable, bypass and voice mode changes.
+Only bypass forwards the held pedal to the synth so generated ARP steps
+can end. Full resets, CC120, CC121 and CC123 still clear pedal state.
+
+Regression checks in `host_note_ownership` and `arpeggiator` cover matching,
+out-of-order releases, voice levels, channel isolation and pedal resets.
+For native acceptance at 48 kHz, repeat with 32-bit and 64-bit samples.
+With a 1 ms release, send note 60 at velocity 0.8 with ID 10 and release
+with ID -1, then reverse the IDs. Both must be silent after one second.
+Hold CC64 through ARP on/off and Poly to Mono, then play and release a new
+note. It must sound until pedal up. With pedal up, overlap velocities 0.8
+and 0.05 on distinct IDs and release in both orders. Check final silence.

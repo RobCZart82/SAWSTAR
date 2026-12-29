@@ -1,5 +1,14 @@
 # Fejlesztési dokumentáció — aktuális index és karbantartási rend
 
+## MIDI – hiányzó azonosító, átfedő hangok és pedál
+
+A [#159](https://github.com/RobCZart82/SAWSTAR/pull/159) utáni javítás
+az egyértelműen párosítható felengedést hiányzó azonosítóval is kezeli.
+Azonosított leütéseknél visszaáll a még tartott hang ereje, az ARP és
+a játékmód váltásakor megmarad a pedál állapota (04).
+A natív REAPER-ellenőrzés még nyitott.
+[Párosítási szabályok és próbák](PERFORMANCE.md#midi-release-and-pedal-regression)
+
 ## 01 és 08 – VST3-leütések javítása
 
 A `f777dc3` főágból indult [közös javítás](PERFORMANCE.md#vst3-note-ownership)

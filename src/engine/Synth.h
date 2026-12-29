@@ -45,6 +45,7 @@ public:
   void SetNoiseColor(float percent) { targetNoiseColor_=FiniteClamp(percent,-100.f,100.f,0.f)*.01f;if(ActiveVoices()==0)noiseColor_=targetNoiseColor_; }
   void SetOsc2(float detune, float mix, float width);
   void Midi(int status, int data1, int data2);
+  void RestoreVelocity(int channel, int note, int velocity);
   void SetFilterCharacter(float driveDb,int mode);
   void SetFilter(float cutoffHz, float resonancePercent, float mixPercent, bool updateEnvelope=true);
   void SetFilterEnvelope(float amount, float tracking, float attack, float decay, float sustain, float release);

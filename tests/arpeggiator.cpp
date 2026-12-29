@@ -19,6 +19,38 @@ struct Rig {
  std::vector<Event> Ons(){std::vector<Event> out;for(auto e:events)if((e.status&240)==144&&e.value)out.push_back(e);return out;}
 };
 int main(){
+ {
+  auto r=std::make_unique<Rig>();
+  r->Midi(177,64,127);r->Set();r->Midi(145,60,99);r->Midi(129,60,0);
+  r->Run(1200);check(r->Ons().size()==2,"pedal survives enabling arp");
+  r->events.clear();r->Set(false);
+  auto pedal=[&]{int mask=0;for(auto e:r->events)if(e.note==64&&e.value>=64)mask|=1<<(e.status&15);return mask;};
+  check(pedal()==2,"bypass restores only held pedal");
+  r->events.clear();r->arp.Clear(r->Send(),true);check(pedal()==2,"mode change pedal");
+  r->Midi(177,121,0);r->events.clear();r->Set();r->Set(false);
+  check(!pedal(),"reset controllers clears pedal");
+  r->Midi(176,64,127);r->arp.Clear(r->Send());r->events.clear();r->Set();r->Set(false);
+  check(!pedal(),"full reset clears pedal");
+  r->Set();r->Midi(144,60,100);r->Midi(144,60,5);r->Midi(128,60,0);
+  check(!r->arp.RestoreVelocity(0,60,100),"arp must not touch direct voice");
+  r->Run(1);check(r->Ons().back().value==100,"pattern velocity");
+ }
+ for(int mode=0;mode<3;++mode){
+  auto render=[&](bool restore){
+   auto s=std::make_unique<sawstar::Synth>();s->Reset(48000);s->SetVoiceMode(mode,0,false);
+   s->SetParameters(-12,1,1,1,1);s->Midi(144,60,100);
+   for(int i=0;i<4096;++i)s->Process();
+   s->Midi(144,60,5);for(int i=0;i<4096;++i)s->Process();
+   s->Midi(128,60,0);if(restore)s->RestoreVelocity(0,60,100);
+   float peak=0;for(int i=0;i<16000;++i){auto v=s->Process();if(i>=8192)peak=std::max(peak,std::abs(v));}
+   s->Midi(128,60,0);for(int i=0;i<8192;++i)s->Process();
+   check(!s->ActiveVoices(),"restoration left a voice");return peak;
+  };
+  const float quiet=render(false), restored=render(true);
+  // Same-key Legato keeps the original level even during overlap.
+  check(quiet>0 && (mode==2 ? std::abs(restored-quiet)<quiet*.001f : restored>quiet*5),
+        "restore held velocity");
+ }
  for(int mode=0;mode<5;++mode){auto r=std::make_unique<Rig>();r->Set(true,mode);r->Midi(144,67,91);r->Midi(144,60,83);r->Midi(144,64,75);r->Run(6001);auto a=r->Ons();
   const int expected[][7]={{60,64,67,60,64,67,60},{67,64,60,67,64,60,67},{60,64,67,64,60,64,67},{0},{67,60,64,67,60,64,67}};
   check(a.size()==7,"rate emits seven notes at 0..6000");

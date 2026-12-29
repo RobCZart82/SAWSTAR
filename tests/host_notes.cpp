@@ -52,6 +52,24 @@ int main(){
   adapter.convert(0,{{60,0,12,0},{},1});
   adapter.convert(0,{{60,0,13,std::numeric_limits<float>::quiet_NaN()},{},2});
   process(8);check(!held,"zero velocity or invalid input");
+  int restore=0;
+  for(int id:{-1,10}){
+    notes.Clear();
+    check(notes.Accept(144,60,90,id),"mixed on");
+    check(!notes.Accept(129,60,0,10),"wrong channel");
+    check(notes.Accept(128,60,0,id==-1?10:-1),"single missing ID");
+    check(!notes.Accept(128,60,0,id),"double release");
+  }
+  check(notes.Accept(144,60,80,-1)&&notes.Accept(144,60,90,-1),"anonymous pair");
+  check(!notes.Accept(128,60,0,11),"ambiguous anonymous pair");
+  notes.Clear();
+  check(notes.Accept(145,60,88,7)&&notes.Accept(144,60,100,10)&&
+        notes.Accept(144,60,55,11)&&notes.Accept(144,60,5,12),"stack");
+  check(notes.Accept(177,123,0,-1),"other channel panic");
+  check(!notes.Accept(128,60,0,-1)&&!notes.Accept(128,60,0,99),"ambiguous release");
+  check(notes.Accept(128,60,0,11,&restore)&&!restore,"middle release");
+  check(notes.Accept(128,60,0,12,&restore)&&restore==100,"restore first velocity");
+  check(notes.Accept(128,60,0,10,&restore)&&!restore,"final release");
   for(int cc:{120,123}){
     notes.Clear();
     check(notes.Accept(144,60,90,10)&&notes.Accept(159,60,90,10),"channel tracking");

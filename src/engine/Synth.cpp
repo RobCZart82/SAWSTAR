@@ -154,6 +154,15 @@ void Synth::SetPerformance(float range,float depth) {
 void Synth::SetSaw(float detune,float mix,float width) {
   for(auto& v:voices_) v.osc.SetShape(detune,mix*.01f,width*.01f);
 }
+void Synth::RestoreVelocity(int channel, int note, int velocity) {
+  if(channel<0 || channel>=16 || note<0 || note>=128 || velocity<1 || velocity>127)return;
+  const int key=channel*128+note;
+  if(!downCounts_[key])return;
+  if(voiceMode_!=0)monoKeys_[key].velocity=velocity;
+  if(voiceMode_==2)return; // Same-key Legato does not retrigger the active voice.
+  for(auto& v:voices_)
+    if(v.held && v.channel==channel && v.note==note)v.velocity=velocity/127.f;
+}
 void Synth::Midi(int status, int note, int value) {
   const int channel = status & 15, kind = status & 240;
   if (note < 0 || note > 127 || value < 0 || value > 127) return;
